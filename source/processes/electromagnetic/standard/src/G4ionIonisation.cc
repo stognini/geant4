@@ -87,6 +87,12 @@ G4ionIonisation::G4ionIonisation(const G4String& name)
 
 G4bool G4ionIonisation::IsApplicable(const G4ParticleDefinition&)
 {
+  // Ara Knaian's change may be moot in 11.3.0, since it always returns true,
+  // while his changes simply expanded the old conditions (10.7.1 at least) to
+  // be true for "MuonicAtom" as well
+  // return (p.GetPDGCharge() != 0.0 && !p.IsShortLived() &&
+  // ((p.GetParticleType() == "nucleus") || (p.GetParticleType() == "MuonicAtom")));
+  
   return true;
 }
 

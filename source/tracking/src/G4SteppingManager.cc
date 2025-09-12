@@ -662,7 +662,12 @@ void G4SteppingManager::InvokeAtRestDoItProcs()
       if (lifeTime < shortestLifeTime) {
         shortestLifeTime = lifeTime;
         fAtRestDoItProcTriggered = G4int(ri);
-        fStep->GetPostStepPoint()->SetProcessDefinedStep(fCurrentProcess);
+
+        if (fCurrentProcess->GetProcessName() != "Scintillation") {
+          // AK: Do not record Scintillation as a process that defines the step length
+          // because it obscures seeing the more fundamental process that defined the step length
+          fStep->GetPostStepPoint()->SetProcessDefinedStep(fCurrentProcess);
+        }
       }
     }
   }

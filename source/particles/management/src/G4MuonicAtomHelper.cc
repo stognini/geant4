@@ -33,6 +33,7 @@
 #include "G4MuonicAtomHelper.hh"
 
 #include "G4DecayTable.hh"
+#include "G4MuonDecayChannel.hh"
 #include "G4ParticleTable.hh"
 #include "G4PhaseSpaceDecayChannel.hh"
 #include "G4PhysicalConstants.hh"
@@ -88,8 +89,16 @@ G4MuonicAtom* G4MuonicAtomHelper::ConstructMuonicAtom(const G4String& name, G4in
   // if we choose DIO this will be the channel we'll use, so we put
   // br=1. to force it in that case
 
-  decayTable->Insert(new G4PhaseSpaceDecayChannel(name, 1., 4, "e-", "anti_nu_e", "nu_mu",
-                                                  baseion->GetParticleName()));
+  // decayTable->Insert(new G4PhaseSpaceDecayChannel(name, 1., 4, "e-", "anti_nu_e", "nu_mu",
+  //                                                 baseion->GetParticleName()));
+
+  // AK - The phase space decay approach above produces a non-physical
+  // electron energy spectrum, with a peak at 0 MeV and descreasing
+  // linearly toward 105 MeV.  As a temporary measure, I am replacing
+  // this with the free muon decay.  This neglects the recoil of the
+  // base ion entirely, but at least it produces a reasonable muon
+  // decay spectrum. TODO we should fix this before releasing
+  decayTable->Insert(new G4MuonDecayChannel("mu-", 1.));
 
   muatom->SetDIOLifeTime(1. / lambdad);
   muatom->SetNCLifeTime(1. / lambdac);

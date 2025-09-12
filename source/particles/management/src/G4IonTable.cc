@@ -31,6 +31,7 @@
 #include "G4IonTable.hh"
 
 #include "G4AutoDelete.hh"
+#include "G4AutoLock.hh"
 #include "G4HyperNucleiProperties.hh"
 #include "G4Ions.hh"
 #include "G4IsotopeProperty.hh"
@@ -52,6 +53,11 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+
+namespace
+{
+G4Mutex muonicIonCreationMutex = G4MUTEX_INITIALIZER;
+}
 
 // It is very important for multithreaded Geant4 to keep only one copy of the
 // particle table pointer and the ion table pointer. However, we try to let
@@ -1633,6 +1639,9 @@ G4ParticleDefinition* G4IonTable::GetMuonicAtom(G4int Z, G4int A)
 {
   // Need the cast because we need a G4Ions* to pass into the
   // function, but GetIon returns a G4ParticleDefinition*
+  G4AutoLock lock(&muonicIonCreationMutex);
   auto base = static_cast<G4Ions const*>(GetIon(Z, A, 0.0));
-  return GetMuonicAtom(base);
+  G4ParticleDefinition* particle = GetMuonicAtom(base);
+  lock.unlock();
+  return particle;
 }

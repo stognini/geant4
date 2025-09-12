@@ -90,6 +90,13 @@ G4double G4ionEffectiveCharge::EffectiveCharge(const G4ParticleDefinition* p,
 
   G4double mass = p->GetPDGMass();
   effCharge = p->GetPDGCharge();
+
+  // Muon reduces charge of muonic atom by one 
+  // TODO is this the right/only place to do this???
+  if (p->GetParticleType() == "MuonicAtom") {
+    effCharge -= 1.0;
+  }
+
   G4int Zi = G4lrint(effCharge*inveplus);
   chargeCorrection = 1.0;
   if(Zi <= 1) { return effCharge; }
